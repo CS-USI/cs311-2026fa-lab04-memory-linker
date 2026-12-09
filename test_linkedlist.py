@@ -1,9 +1,7 @@
-"""
-Lab 4: The Memory Linker -- verification suite.
-
-Run: python test_linkedlist.py
-Prints the Success Token only if every check below passes.
-"""
+# Lab 4: The Memory Linker - verification suite.
+#
+# Run: python test_linkedlist.py
+# Prints the Success Token only if every check below passes.
 
 import base64
 import hashlib
@@ -15,22 +13,22 @@ from doubly_linked_list import DoublyLinkedList
 ASSIGNMENT_ID = "LAB04"
 
 
-def get_student_id() -> str:
-    """Prompt for the student's USI username; baked into the Success Token
-    so a copied/shared token decodes to someone else's name, not yours."""
+def get_student_id():
+    # Prompt for the student's USI username; baked into the Success Token
+    # so a copied/shared token decodes to someone else's name, not yours.
     student_id = input("Enter your USI username (e.g. cwill): ").strip()
     while not student_id:
         student_id = input("Username cannot be blank. Enter your USI username: ").strip()
     return student_id
 
 
-def generate_token(assignment_id: str, student_id: str) -> str:
+def generate_token(assignment_id, student_id):
     digest = hashlib.sha256(f"CS311-{assignment_id}-{student_id}-VERIFIED".encode()).hexdigest()[:16]
     raw = f"CS311|{assignment_id}|{student_id}|PASS|{digest}"
     return base64.b64encode(raw.encode()).decode()
 
 
-def print_success_banner(assignment_id: str) -> None:
+def print_success_banner(assignment_id):
     student_id = get_student_id()
     token = generate_token(assignment_id, student_id)
     print("\n" + "=" * 60)
@@ -41,15 +39,15 @@ def print_success_banner(assignment_id: str) -> None:
     print("=" * 60 + "\n")
 
 
-def check(label: str, condition: bool, failures: list) -> None:
+def check(label, condition, failures):
     status = "PASS" if condition else "FAIL"
     print(f"  [{status}] {label}")
     if not condition:
         failures.append(label)
 
 
-def check_pointer_consistency(dll: DoublyLinkedList, failures: list, context: str) -> bool:
-    """Walk forward and backward, verifying every prev/next pointer agrees."""
+def check_pointer_consistency(dll, failures, context):
+    # Walk forward and backward, verifying every prev/next pointer agrees.
     forward = []
     node = dll.head
     prev_node = None
@@ -91,8 +89,8 @@ def check_pointer_consistency(dll: DoublyLinkedList, failures: list, context: st
     return True
 
 
-def basic_correctness(failures: list) -> None:
-    dll: DoublyLinkedList = DoublyLinkedList()
+def basic_correctness(failures):
+    dll = DoublyLinkedList()
 
     dll.insert_back("A")
     dll.insert_back("B")
@@ -117,14 +115,14 @@ def basic_correctness(failures: list) -> None:
     check("delete_at(0) removes head and returns it", removed == "C" and list(dll) == ["X", "B", "Z"], failures)
     check_pointer_consistency(dll, failures, "after delete_at(0)")
 
-    empty: DoublyLinkedList = DoublyLinkedList()
+    empty = DoublyLinkedList()
     check("empty list iterates to nothing", list(empty) == [], failures)
     check("len(empty list) is 0", len(empty) == 0, failures)
 
 
-def stress_test(failures: list, iterations: int = 500) -> None:
-    dll: DoublyLinkedList = DoublyLinkedList()
-    reference: list = []
+def stress_test(failures, iterations=500):
+    dll = DoublyLinkedList()
+    reference = []
     rng = random.Random(311)
 
     for i in range(iterations):
@@ -161,8 +159,8 @@ def stress_test(failures: list, iterations: int = 500) -> None:
             return
 
 
-def main() -> int:
-    failures: list = []
+def main():
+    failures = []
 
     print("Running basic correctness checks...\n")
     basic_correctness(failures)
